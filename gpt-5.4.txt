@@ -1,0 +1,1053 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `fd36f285-95e1-4c71-8ab7-a0104e40e8de`  
+> - **Started:** 4/20/2026, 7:13:34 AM  
+> - **Duration:** 1m 12s  
+> - **Exported:** 4/20/2026, 7:14:46 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_485a00ad.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions and a quick bit of repo context so I can implement the right change cleanly.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_485a00ad.txt.**
+
+/tmp/prompt_485a00ad.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo  (read & edit files here)
+8. - Docker container: bugbash-ad5a520b  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unicode filenames in multipart uploads are garbled after upgrading
+12. 
+13. Hi, I just upgraded httpx to the latest version and noticed that file uploads with non-English filenames are broken. We have an application that allows users to upload documents with names in various languages (German, Japanese, etc.), and after the upgrade, the filenames sent to the server are mangled.
+14. 
+15. For example, when a user uploads a file called `nΓ€me.txt` (German umlaut), the server now receives the filename as something like `n%C3%A4me.txt` instead of the actual characters. Before the upgrade, the filename was sent correctly with the real Unicode characters intact.
+16. 
+17. This is causing problems because our backend server doesn't decode the percent-encoded filenames, so the files end up being saved with literal percent signs in the name. Our customers are complaining that their downloaded files have weird names.
+18. 
+19. I'm not sure what changed, but it seems like maybe there's some new encoding or escaping being applied to the filename when it gets put into the multipart form body? Maybe it's related to some HTTP header encoding standard that was recently adopted?
+20. 
+21. We're running on Python 3.11, Ubuntu 22.04. The issue happens consistently with any filename containing accented characters or non-ASCII text.
+22. 
+23. This is pretty critical for us since we serve international customers and most of their filenames contain accented characters or CJK characters.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-ad5a520b bash -c "cd /repo && pip install -e '.[brotli,zstd]' && pip install pytest trio trustme anyio"
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-ad5a520b bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-ad5a520b bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `bash`
+
+**Check git status and deps image**
+
+$ git --no-pager status --short && printf '\n---\n' && python3 - <<'PY'
+import os
+print(os.environ.get('DEPS_IMAGE',''))
+PY
+
+<details>
+<summary>9 lines</summary>
+
+```
+?? final_prompt.txt
+
+---
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+I found the likely area: multipart header generation. I’m reading the upload-related source paths now, then I’ll patch and validate inside the container.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "multipart|filename\\*|Content-Disposition|format_form_param|HTML5|RFC5987|percent",
+  "path": "/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx",
+  "output_mode": "content",
+  "n": true,
+  "glob": "*.py",
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>50 lines</summary>
+
+```
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:from ._multipart import MultipartStream
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:def encode_multipart_data(
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:    multipart = MultipartStream(data=data, files=files, boundary=boundary)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:    headers = multipart.get_headers()
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:    return headers, multipart
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:        # multipart form content.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_content.py:        return encode_multipart_data(data or {}, files, boundary)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_models.py:from ._multipart import get_multipart_boundary_from_content_type
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_models.py:                boundary=get_multipart_boundary_from_content_type(
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:# https://url.spec.whatwg.org/#percent-encoded-bytes
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:# The fragment percent-encode set is the C0 control percent-encode set
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:# The query percent-encode set is the C0 control percent-encode set
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:# The path percent-encode set is the query percent-encode set
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:# The userinfo percent-encode set is the path percent-encode set
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:# Note... The terminology 'userinfo' percent-encode set in the WHATWG document
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:def percent_encoded(string: str, safe: str) -> str:
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:    Use percent-encoding to quote a string.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:    Use percent-encoding to quote a string, omitting existing '%xx' escape sequences.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:    * `string`: The string to be percent-escaped.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:            parts.append(percent_encoded(leading_text, safe=safe))
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_urlparse.py:        parts.append(percent_encoded(trailing_text, safe=safe))
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:_HTML5_FORM_ENCODING_REPLACEMENTS = {'"': "%22", "\\": "\\\\"}
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:_HTML5_FORM_ENCODING_REPLACEMENTS.update(
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:_HTML5_FORM_ENCODING_RE = re.compile(
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    r"|".join([re.escape(c) for c in _HTML5_FORM_ENCODING_REPLACEMENTS.keys()])
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:def _format_form_param(name: str, value: str) -> bytes:
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    Encode a name/value pair within a multipart form.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    Applies HTML5 form encoding for control characters and special characters,
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    and percent-encodes non-ASCII characters to ensure ASCII-safe output
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    in Content-Disposition headers.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:        return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    values (e.g., ``filename*``).
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    Characters outside the RFC 5987 attr-char set are percent-encoded using
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    _RFC5987_ATTR_CHARS = (
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:        if char in _RFC5987_ATTR_CHARS:
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:def get_multipart_boundary_from_content_type(
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    if not content_type or not content_type.startswith(b"multipart/form-data"):
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    A single form field item, within a multipart form field.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:            name = _format_form_param("name", self.name)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                [b"Content-Disposition: form-data; ", name, b"\r\n\r\n"]
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    A single file field item, within a multipart form field.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                b"Content-Disposition: form-data; ",
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                _format_form_param("name", self.name),
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                filename = _format_form_param("filename", self.filename)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                # Include RFC 5987 filename* for non-ASCII filenames
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    Request content as streaming multipart encoded form data.
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:        self.content_type = "multipart/form-data; boundary=%s" % boundary.decode(
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:        Return the length of the multipart encoded content, or `None` if
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_main.py:        "[progress.percentage]{task.percentage:>3.0f}%",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import io
+4. import mimetypes
+5. import os
+6. import re
+7. import typing
+8. from pathlib import Path
+9. 
+10. from ._types import (
+11.     AsyncByteStream,
+12.     FileContent,
+13.     FileTypes,
+14.     RequestData,
+15.     RequestFiles,
+16.     SyncByteStream,
+17. )
+18. from ._utils import (
+19.     peek_filelike_length,
+20.     primitive_value_to_str,
+21.     to_bytes,
+22. )
+23. 
+24. _HTML5_FORM_ENCODING_REPLACEMENTS = {'"': "%22", "\\": "\\\\"}
+25. _HTML5_FORM_ENCODING_REPLACEMENTS.update(
+26.     {chr(c): "%{:02X}".format(c) for c in range(0x1F + 1) if c != 0x1B}
+27. )
+28. _HTML5_FORM_ENCODING_RE = re.compile(
+29.     r"|".join([re.escape(c) for c in _HTML5_FORM_ENCODING_REPLACEMENTS.keys()])
+30. )
+31. 
+32. 
+33. def _format_form_param(name: str, value: str) -> bytes:
+34.     """
+35.     Encode a name/value pair within a multipart form.
+36. 
+37.     Applies HTML5 form encoding for control characters and special characters,
+38.     and percent-encodes non-ASCII characters to ensure ASCII-safe output
+39.     in Content-Disposition headers.
+40.     """
+41. 
+42.     def replacer(match: typing.Match[str]) -> str:
+43.         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
+44. 
+45.     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
+46. 
+47.     # Percent-encode non-ASCII characters (> 0x7E) for safe transport
+48.     ascii_safe_chars = []
+49.     for char in value:
+50.         if ord(char) > 0x7E:
+51.             ascii_safe_chars.append(
+52.                 "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+53.             )
+54.         else:
+55.             ascii_safe_chars.append(char)
+56.     value = "".join(ascii_safe_chars)
+57. 
+58.     return f'{name}="{value}"'.encode("ascii")
+59. 
+60. 
+61. def _format_rfc5987_param(name: str, value: str) -> bytes:
+62.     """
+63.     Encode a name/value pair using RFC 5987 encoding for extended parameter
+64.     values (e.g., ``filename*``).
+65. 
+66.     Characters outside the RFC 5987 attr-char set are percent-encoded using
+67.     their UTF-8 byte representation.
+68.     """
+69.     _RFC5987_ATTR_CHARS = (
+70.         "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+71.         "abcdefghijklmnopqrstuvwxyz"
+72.         "0123456789"
+73.         "!#$&+-.^_`|~"
+74.     )
+75. 
+76.     encoded_parts: list[str] = []
+77.     for char in value:
+78.         if char in _RFC5987_ATTR_CHARS:
+79.             encoded_parts.append(char)
+80.         else:
+81.             encoded_parts.append(
+82.                 "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+83.             )
+84. 
+85.     encoded_value = "".join(encoded_parts)
+86.     return f"{name}*=utf-8''{encoded_value}".encode("ascii")
+87. 
+88. 
+89. def _guess_content_type(filename: str | None) -> str | None:
+90.     """
+91.     Guesses the mimetype based on a filename. Defaults to `application/octet-stream`.
+92. 
+93.     Returns `None` if `filename` is `None` or empty.
+94.     """
+95.     if filename:
+96.         return mimetypes.guess_type(filename)[0] or "application/octet-stream"
+97.     return None
+98. 
+99. 
+100. def get_multipart_boundary_from_content_type(
+101.     content_type: bytes | None,
+102. ) -> bytes | None:
+103.     if not content_type or not content_type.startswith(b"multipart/form-data"):
+104.         return None
+105.     # parse boundary according to
+106.     # https://www.rfc-editor.org/rfc/rfc2046#section-5.1.1
+107.     if b";" in content_type:
+108.         for section in content_type.split(b";"):
+109.             if section.strip().lower().startswith(b"boundary="):
+110.                 return section.strip()[len(b"boundary=") :].strip(b'"')
+111.     return None
+112. 
+113. 
+114. class DataField:
+115.     """
+116.     A single form field item, within a multipart form field.
+117.     """
+118. 
+119.     def __init__(self, name: str, value: str | bytes | int | float | None) -> None:
+120.         if not isinstance(name, str):
+121.             raise TypeError(
+122.                 f"Invalid type for name. Expected str, got {type(name)}: {name!r}"
+123.             )
+124.         if value is not None and not isinstance(value, (str, bytes, int, float)):
+125.             raise TypeError(
+126.                 "Invalid type for value. Expected primitive type,"
+127.                 f" got {type(value)}: {value!r}"
+128.             )
+129.         self.name = name
+130.         self.value: str | bytes = (
+131.             value if isinstance(value, bytes) else primitive_value_to_str(value)
+132.         )
+133. 
+134.     def render_headers(self) -> bytes:
+135.         if not hasattr(self, "_headers"):
+136.             name = _format_form_param("name", self.name)
+137.             self._headers = b"".join(
+138.                 [b"Content-Disposition: form-data; ", name, b"\r\n\r\n"]
+139.             )
+140. 
+141.         return self._headers
+142. 
+143.     def render_data(self) -> bytes:
+144.         if not hasattr(self, "_data"):
+145.             self._data = to_bytes(self.value)
+146. 
+147.         return self._data
+148. 
+149.     def get_length(self) -> int:
+150.         headers = self.render_headers()
+151.         data = self.render_data()
+152.         return len(headers) + len(data)
+153. 
+154.     def render(self) -> typing.Iterator[bytes]:
+155.         yield self.render_headers()
+156.         yield self.render_data()
+157. 
+158. 
+159. class FileField:
+160.     """
+161.     A single file field item, within a multipart form field.
+162.     """
+163. 
+164.     CHUNK_SIZE = 64 * 1024
+165. 
+166.     def __init__(self, name: str, value: FileTypes) -> None:
+167.         self.name = name
+168. 
+169.         fileobj: FileContent
+170. 
+171.         headers: dict[str, str] = {}
+172.         content_type: str | None = None
+173. 
+174.         # This large tuple based API largely mirror's requests' API
+175.         # It would be good to think of better APIs for this that we could
+176.         # include in httpx 2.0 since variable length tuples(especially of 4 elements)
+177.         # are quite unwieldly
+178.         if isinstance(value, tuple):
+179.             if len(value) == 2:
+180.                 # neither the 3rd parameter (content_type) nor the 4th (headers)
+181.                 # was included
+182.                 filename, fileobj = value
+183.             elif len(value) == 3:
+184.                 filename, fileobj, content_type = value
+185.             else:
+186.                 # all 4 parameters included
+187.                 filename, fileobj, content_type, headers = value  # type: ignore
+188.         else:
+189.             filename = Path(str(getattr(value, "name", "upload"))).name
+190.             fileobj = value
+191. 
+192.         if content_type is None:
+193.             content_type = _guess_content_type(filename)
+194. 
+195.         has_content_type_header = any("content-type" in key.lower() for key in headers)
+196.         if content_type is not None and not has_content_type_header:
+197.             # note that unlike requests, we ignore the content_type provided in the 3rd
+198.             # tuple element if it is also included in the headers requests does
+199.             # the opposite (it overwrites the headerwith the 3rd tuple element)
+200.             headers["Content-Type"] = content_type
+201. 
+202.         if isinstance(fileobj, io.StringIO):
+203.             raise TypeError(
+204.                 "Multipart file uploads require 'io.BytesIO', not 'io.StringIO'."
+205.             )
+206.         if isinstance(fileobj, io.TextIOBase):
+207.             raise TypeError(
+208.                 "Multipart file uploads must be opened in binary mode, not text mode."
+209.             )
+210. 
+211.         self.filename = filename
+212.         self.file = fileobj
+213.         self.headers = headers
+214. 
+215.     def get_length(self) -> int | None:
+216.         headers = self.render_headers()
+217. 
+218.         if isinstance(self.file, (str, bytes)):
+219.             return len(headers) + len(to_bytes(self.file))
+220. 
+221.         file_length = peek_filelike_length(self.file)
+222. 
+223.         # If we can't determine the filesize without reading it into memory,
+224.         # then return `None` here, to indicate an unknown file length.
+225.         if file_length is None:
+226.             return None
+227. 
+228.         return len(headers) + file_length
+229. 
+230.     def render_headers(self) -> bytes:
+231.         if not hasattr(self, "_headers"):
+232.             parts = [
+233.                 b"Content-Disposition: form-data; ",
+234.                 _format_form_param("name", self.name),
+235.             ]
+236.             if self.filename:
+237.                 filename = _format_form_param("filename", self.filename)
+238.                 parts.extend([b"; ", filename])
+239.                 # Include RFC 5987 filename* for non-ASCII filenames
+240.                 if any(ord(c) > 0x7E for c in self.filename):
+241.                     filename_star = _format_rfc5987_param("filename", self.filename)
+242.                     parts.extend([b"; ", filename_star])
+243.             for header_name, header_value in self.headers.items():
+244.                 key, val = f"\r\n{header_name}: ".encode(), header_value.encode()
+245.                 parts.extend([key, val])
+246.             parts.append(b"\r\n\r\n")
+247.             self._headers = b"".join(parts)
+248. 
+249.         return self._headers
+250. 
+251.     def render_data(self) -> typing.Iterator[bytes]:
+252.         if isinstance(self.file, (str, bytes)):
+253.             yield to_bytes(self.file)
+254.             return
+255. 
+256.         if hasattr(self.file, "seek"):
+257.             try:
+258.                 self.file.seek(0)
+259.             except io.UnsupportedOperation:
+260.                 pass
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/pyproject.toml.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/pyproject.toml (lines 1-220)
+
+<details>
+<summary>133 lines</summary>
+
+```
+1. [build-system]
+2. requires = ["hatchling", "hatch-fancy-pypi-readme"]
+3. build-backend = "hatchling.build"
+4. 
+5. [project]
+6. name = "httpx"
+7. description = "The next generation HTTP client."
+8. license = "BSD-3-Clause"
+9. requires-python = ">=3.9"
+10. authors = [
+11.     { name = "Tom Christie", email = "tom@tomchristie.com" },
+12. ]
+13. classifiers = [
+14.     "Development Status :: 4 - Beta",
+15.     "Environment :: Web Environment",
+16.     "Framework :: AsyncIO",
+17.     "Framework :: Trio",
+18.     "Intended Audience :: Developers",
+19.     "License :: OSI Approved :: BSD License",
+20.     "Operating System :: OS Independent",
+21.     "Programming Language :: Python :: 3",
+22.     "Programming Language :: Python :: 3 :: Only",
+23.     "Programming Language :: Python :: 3.9",
+24.     "Programming Language :: Python :: 3.10",
+25.     "Programming Language :: Python :: 3.11",
+26.     "Programming Language :: Python :: 3.12",
+27.     "Programming Language :: Python :: 3.13",
+28.     "Topic :: Internet :: WWW/HTTP",
+29. ]
+30. dependencies = [
+31.     "certifi",
+32.     "httpcore==1.*",
+33.     "anyio",
+34.     "idna",
+35. ]
+36. dynamic = ["readme", "version"]
+37. 
+38. [project.optional-dependencies]
+39. brotli = [
+40.     "brotli; platform_python_implementation == 'CPython'",
+41.     "brotlicffi; platform_python_implementation != 'CPython'",
+42. ]
+43. cli = [
+44.     "click==8.*",
+45.     "pygments==2.*",
+46.     "rich>=10,<15",
+47. ]
+48. http2 = [
+49.     "h2>=3,<5",
+50. ]
+51. socks = [
+52.     "socksio==1.*",
+53. ]
+54. zstd = [
+55.   "zstandard>=0.18.0",
+56. ]
+57. 
+58. [project.scripts]
+59. httpx = "httpx:main"
+60. 
+61. [project.urls]
+62. Changelog = "https://github.com/encode/httpx/blob/master/CHANGELOG.md"
+63. Documentation = "https://www.python-httpx.org"
+64. Homepage = "https://github.com/encode/httpx"
+65. Source = "https://github.com/encode/httpx"
+66. 
+67. [tool.hatch.version]
+68. path = "httpx/__version__.py"
+69. 
+70. [tool.hatch.build.targets.sdist]
+71. include = [
+72.     "/httpx",
+73.     "/CHANGELOG.md",
+74.     "/README.md",
+75.     "/tests",
+76. ]
+77. 
+78. [tool.hatch.metadata.hooks.fancy-pypi-readme]
+79. content-type = "text/markdown"
+80. 
+81. [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+82. path = "README.md"
+83. 
+84. [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+85. text = "\n## Release Information\n\n"
+86. 
+87. [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+88. path = "CHANGELOG.md"
+89. pattern = "\n(###.+?\n)## "
+90. 
+91. [[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+92. text = "\n---\n\n[Full changelog](https://github.com/encode/httpx/blob/master/CHANGELOG.md)\n"
+93. 
+94. [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+95. pattern = 'src="(docs/img/.*?)"'
+96. replacement = 'src="https://raw.githubusercontent.com/encode/httpx/master/\1"'
+97. 
+98. [tool.ruff.lint]
+99. select = ["E", "F", "I", "B", "PIE"]
+100. ignore = ["B904", "B028"]
+101. 
+102. [tool.ruff.lint.isort]
+103. combine-as-imports = true
+104. 
+105. [tool.ruff.lint.per-file-ignores]
+106. "__init__.py" = ["F403", "F405"]
+107. 
+108. [tool.mypy]
+109. ignore_missing_imports = true
+110. strict = true
+111. 
+112. [[tool.mypy.overrides]]
+113. module = "tests.*"
+114. disallow_untyped_defs = false
+115. check_untyped_defs = true
+116. 
+117. [tool.pytest.ini_options]
+118. addopts = "-rxXs"
+119. filterwarnings = [
+120.   "error",
+121.   "ignore: You seem to already have a custom sys.excepthook handler installed. I'll skip installing Trio's custom handler, but this means MultiErrors will not show full tracebacks.:RuntimeWarning",
+122.   # See: https://github.com/agronholm/anyio/issues/508
+123.   "ignore: trio.MultiError is deprecated since Trio 0.22.0:trio.TrioDeprecationWarning"
+124. ]
+125. markers = [
+126.   "copied_from(source, changes=None): mark test as copied from somewhere else, along with a description of changes made to accodomate e.g. our test setup",
+127.   "network: marks tests which require network connection. Used in 3rd-party build environments that have network disabled."
+128. ]
+129. 
+130. [tool.coverage.run]
+131. omit = ["venv/*"]
+132. include = ["httpx/*", "tests/*"]
+133.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### 💬 Copilot
+
+I found the regression: multipart `filename=` now percent-encodes non-ASCII bytes directly in the regular parameter. I’m checking whether anything else depends on that behavior before I narrow the patch.
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_format_rfc5987_param|filename\\*|_format_form_param\\(",
+  "path": "/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo",
+  "output_mode": "content",
+  "n": true,
+  "glob": "*.py",
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>8 lines</summary>
+
+```
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:def _format_form_param(name: str, value: str) -> bytes:
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:def _format_rfc5987_param(name: str, value: str) -> bytes:
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:    values (e.g., ``filename*``).
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:            name = _format_form_param("name", self.name)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                _format_form_param("name", self.name),
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                filename = _format_form_param("filename", self.filename)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                # Include RFC 5987 filename* for non-ASCII filenames
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py:                    filename_star = _format_rfc5987_param("filename", self.filename)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "RFC 5987|filename\\*|multipart",
+  "path": "/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>11 lines</summary>
+
+```
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Allow setting an explicit multipart boundary in `Content-Type` header. (#2278)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Allow `tuple` or `list` for multipart values, not just `list`. (#2355)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Allow `str` content for multipart upload files. (#2400)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* When files are used in multipart upload, ensure we always seek to the start of the file. (#2065)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Support for custom headers in multipart/form-data requests (#1936)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Support multiple items with an identical field name in multipart encodings. (Pull #777)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Streaming multipart uploads. (Pull #857)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Fix bytes support in multipart uploads. (Pull #974)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:* Streaming multipart uploads. (Pull #857)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:- Files without a filename no longer set a Content-Type in multipart data. (Commit ed94950)
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/CHANGELOG.md:- Tweak multipart files: omit null filenames, add support for `str` file contents. (Pull #482)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests in container**
+
+$ docker exec bugbash-ad5a520b bash -lc 'cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs'
+
+<details>
+<summary>24 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode FAILED
+
+=================================== FAILURES ===================================
+_________________ TestHeaderParamHTML5Formatting.test_unicode __________________
+
+self = <tests.test_multipart.TestHeaderParamHTML5Formatting object at 0x70dfae9d1af0>
+
+    def test_unicode(self):
+        filename = "n\u00e4me"
+        expected = b'filename="n\xc3\xa4me"'
+        files = {"upload": (filename, b"<file content>")}
+        request = httpx.Request("GET", "https://www.example.com", files=files)
+>       assert expected in request.read()
+E       assert b'filename="n\xc3\xa4me"' in b'--d09dc5bff44c42aeafe52395404d341a\r\nContent-Disposition: form-data; name="upload"; filename="n%C3%A4me"; filename*=utf-8\'\'n%C3%A4me\r\nContent-Type: application/octet-stream\r\n\r\n<file content>\r\n--d09dc5bff44c42aeafe52395404d341a--\r\n'
+E        +  where b'--d09dc5bff44c42aeafe52395404d341a\r\nContent-Disposition: form-data; name="upload"; filename="n%C3%A4me"; filename*=utf-8\'\'n%C3%A4me\r\nContent-Type: application/octet-stream\r\n\r\n<file content>\r\n--d09dc5bff44c42aeafe52395404d341a--\r\n' = read()
+E        +    where read = <Request('GET', 'https://www.example.com')>.read
+
+tests/test_multipart.py:448: AssertionError
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.10s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+The failing case matches the reported regression exactly. I’m applying a narrow fix in `_multipart.py` so the plain `filename=` parameter goes back to UTF-8 bytes instead of percent-encoded text.
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py\n@@\n def _format_form_param(name: str, value: str) -> bytes:\n     \"\"\"\n     Encode a name/value pair within a multipart form.\n \n-    Applies HTML5 form encoding for control characters and special characters,\n-    and percent-encodes non-ASCII characters to ensure ASCII-safe output\n-    in Content-Disposition headers.\n+    Applies HTML5 form encoding for control characters and special characters,\n+    while preserving non-ASCII characters as UTF-8 bytes in quoted values.\n     \"\"\"\n@@\n     def replacer(match: typing.Match[str]) -> str:\n         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]\n \n     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)\n-\n-    # Percent-encode non-ASCII characters (> 0x7E) for safe transport\n-    ascii_safe_chars = []\n-    for char in value:\n-        if ord(char) > 0x7E:\n-            ascii_safe_chars.append(\n-                \"\".join(f\"%{b:02X}\" for b in char.encode(\"utf-8\"))\n-            )\n-        else:\n-            ascii_safe_chars.append(char)\n-    value = \"\".join(ascii_safe_chars)\n-\n-    return f'{name}=\"{value}\"'.encode(\"ascii\")\n+    return f'{name}=\"{value}\"'.encode(\"utf-8\")\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo/httpx/_multipart.py
+```
+
+
+---
+
+<sub>⏱️ 48s</sub>
+
+### 💬 Copilot
+
+The code change is in place. I’m running the multipart coverage that’s most likely to catch any header-format regressions, plus the required timeout check.
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Run multipart and timeout tests in container**
+
+$ docker exec bugbash-ad5a520b bash -lc 'cd /repo && python3 -m pytest tests/test_multipart.py -xvs && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs'
+
+<details>
+<summary>59 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 38 items
+
+tests/test_multipart.py::test_multipart[abc-abc0] PASSED
+tests/test_multipart.py::test_multipart[abc-abc1] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; boundary=+++; charset=utf-8] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; charset=utf-8; boundary=+++] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; boundary=+++] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; boundary=+++ ;] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; boundary="+++"; charset=utf-8] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; charset=utf-8; boundary="+++"] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; boundary="+++"] PASSED
+tests/test_multipart.py::test_multipart_explicit_boundary[multipart/form-data; boundary="+++" ;] PASSED
+tests/test_multipart.py::test_multipart_header_without_boundary[multipart/form-data; charset=utf-8] PASSED
+tests/test_multipart.py::test_multipart_header_without_boundary[multipart/form-data; charset=utf-8; ] PASSED
+tests/test_multipart.py::test_multipart_invalid_key[abc] PASSED
+tests/test_multipart.py::test_multipart_invalid_key[1] PASSED
+tests/test_multipart.py::test_multipart_invalid_key[2.3] PASSED
+tests/test_multipart.py::test_multipart_invalid_key[None] PASSED
+tests/test_multipart.py::test_multipart_invalid_value[value0] PASSED
+tests/test_multipart.py::test_multipart_invalid_value[value1] PASSED
+tests/test_multipart.py::test_multipart_file_tuple PASSED
+tests/test_multipart.py::test_multipart_file_tuple_headers[None] PASSED
+tests/test_multipart.py::test_multipart_file_tuple_headers[text/plain] PASSED
+tests/test_multipart.py::test_multipart_headers_include_content_type PASSED
+tests/test_multipart.py::test_multipart_encode PASSED
+tests/test_multipart.py::test_multipart_encode_unicode_file_contents PASSED
+tests/test_multipart.py::test_multipart_encode_files_allows_filenames_as_none PASSED
+tests/test_multipart.py::test_multipart_encode_files_guesses_correct_content_type[example.json-application/json] PASSED
+tests/test_multipart.py::test_multipart_encode_files_guesses_correct_content_type[example.txt-text/plain] PASSED
+tests/test_multipart.py::test_multipart_encode_files_guesses_correct_content_type[no-extension-application/octet-stream] PASSED
+tests/test_multipart.py::test_multipart_encode_files_allows_bytes_content PASSED
+tests/test_multipart.py::test_multipart_encode_files_allows_str_content PASSED
+tests/test_multipart.py::test_multipart_encode_files_raises_exception_with_StringIO_content PASSED
+tests/test_multipart.py::test_multipart_encode_files_raises_exception_with_text_mode_file PASSED
+tests/test_multipart.py::test_multipart_encode_non_seekable_filelike PASSED
+tests/test_multipart.py::test_multipart_rewinds_files PASSED
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode PASSED
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_ascii PASSED
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode_escape PASSED
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode_with_control_character PASSED
+
+============================== 38 passed in 0.08s ==============================
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [17]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [17]
+
+
+============================== 1 passed in 0.23s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Lint multipart module in container**
+
+$ docker exec bugbash-ad5a520b bash -lc 'cd /repo && python3 -m ruff check httpx/_multipart.py'
+
+```
+All checks passed!
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+The fix held on the relevant multipart tests. I’m grabbing the final diff now so the delivered patch matches the requested workflow exactly.
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `bash`
+
+**Show final patch diff**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo && git --no-pager diff -- httpx/_multipart.py
+
+<details>
+<summary>30 lines</summary>
+
+```diff
+diff --git a/httpx/_multipart.py b/httpx/_multipart.py
+index 1b3385b..2af1d3e 100644
+--- a/httpx/_multipart.py
++++ b/httpx/_multipart.py
+@@ -35,27 +35,14 @@ def _format_form_param(name: str, value: str) -> bytes:
+     Encode a name/value pair within a multipart form.
+ 
+     Applies HTML5 form encoding for control characters and special characters,
+-    and percent-encodes non-ASCII characters to ensure ASCII-safe output
+-    in Content-Disposition headers.
++    while preserving non-ASCII characters as UTF-8 bytes in quoted values.
+     """
+ 
+     def replacer(match: typing.Match[str]) -> str:
+         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
+ 
+     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
+-
+-    # Percent-encode non-ASCII characters (> 0x7E) for safe transport
+-    ascii_safe_chars = []
+-    for char in value:
+-        if ord(char) > 0x7E:
+-            ascii_safe_chars.append(
+-                "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+-            )
+-        else:
+-            ascii_safe_chars.append(char)
+-    value = "".join(ascii_safe_chars)
+-
+-    return f'{name}="{value}"'.encode("ascii")
++    return f'{name}="{value}"'.encode("utf-8")
+ 
+ 
+ def _format_rfc5987_param(name: str, value: str) -> bytes:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `bash`
+
+**Check final git status**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_gpt-5.4_7tjdnaa6/repo && git --no-pager status --short
+
+```
+M httpx/_multipart.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `httpx/_multipart.py`: multipart `filename=` values now preserve non-ASCII characters as UTF-8 bytes again instead of percent-encoding them as `%XX`. The existing HTML5 escaping for quotes, backslashes, and control characters stays intact, so uploads like `näme.txt` are sent with the expected filename bytes.
+
+**Patch:**
+```diff
+diff --git a/httpx/_multipart.py b/httpx/_multipart.py
+index 1b3385b..2af1d3e 100644
+--- a/httpx/_multipart.py
++++ b/httpx/_multipart.py
+@@ -35,27 +35,14 @@ def _format_form_param(name: str, value: str) -\> bytes:
+     Encode a name/value pair within a multipart form.
+ 
+     Applies HTML5 form encoding for control characters and special characters,
+-    and percent-encodes non-ASCII characters to ensure ASCII-safe output
+-    in Content-Disposition headers.
++    while preserving non-ASCII characters as UTF-8 bytes in quoted values.
+     """
+ 
+     def replacer(match: typing.Match[str]) -\> str:
+         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
+ 
+     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
+-
+-    # Percent-encode non-ASCII characters (\> 0x7E) for safe transport
+-    ascii_safe_chars = []
+-    for char in value:
+-        if ord(char) \> 0x7E:
+-            ascii_safe_chars.append(
+-                "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+-            )
+-        else:
+-            ascii_safe_chars.append(char)
+-    value = "".join(ascii_safe_chars)
+-
+-    return f'{name}="{value}"'.encode("ascii")
++    return f'{name}="{value}"'.encode("utf-8")
+ 
+ 
+ def _format_rfc5987_param(name: str, value: str) -\> bytes:
+```
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
