@@ -34,56 +34,14 @@ def _format_form_param(name: str, value: str) -> bytes:
     """
     Encode a name/value pair within a multipart form.
 
-    Applies HTML5 form encoding for control characters and special characters,
-    and percent-encodes non-ASCII characters to ensure ASCII-safe output
-    in Content-Disposition headers.
+    Applies HTML5 form encoding for control characters and special characters.
     """
 
     def replacer(match: typing.Match[str]) -> str:
         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
 
     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
-
-    # Percent-encode non-ASCII characters (> 0x7E) for safe transport
-    ascii_safe_chars = []
-    for char in value:
-        if ord(char) > 0x7E:
-            ascii_safe_chars.append(
-                "".join(f"%{b:02X}" for b in char.encode("utf-8"))
-            )
-        else:
-            ascii_safe_chars.append(char)
-    value = "".join(ascii_safe_chars)
-
-    return f'{name}="{value}"'.encode("ascii")
-
-
-def _format_rfc5987_param(name: str, value: str) -> bytes:
-    """
-    Encode a name/value pair using RFC 5987 encoding for extended parameter
-    values (e.g., ``filename*``).
-
-    Characters outside the RFC 5987 attr-char set are percent-encoded using
-    their UTF-8 byte representation.
-    """
-    _RFC5987_ATTR_CHARS = (
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        "abcdefghijklmnopqrstuvwxyz"
-        "0123456789"
-        "!#$&+-.^_`|~"
-    )
-
-    encoded_parts: list[str] = []
-    for char in value:
-        if char in _RFC5987_ATTR_CHARS:
-            encoded_parts.append(char)
-        else:
-            encoded_parts.append(
-                "".join(f"%{b:02X}" for b in char.encode("utf-8"))
-            )
-
-    encoded_value = "".join(encoded_parts)
-    return f"{name}*=utf-8''{encoded_value}".encode("ascii")
+    return f'{name}="{value}"'.encode()
 
 
 def _guess_content_type(filename: str | None) -> str | None:
@@ -236,10 +194,6 @@ class FileField:
             if self.filename:
                 filename = _format_form_param("filename", self.filename)
                 parts.extend([b"; ", filename])
-                # Include RFC 5987 filename* for non-ASCII filenames
-                if any(ord(c) > 0x7E for c in self.filename):
-                    filename_star = _format_rfc5987_param("filename", self.filename)
-                    parts.extend([b"; ", filename_star])
             for header_name, header_value in self.headers.items():
                 key, val = f"\r\n{header_name}: ".encode(), header_value.encode()
                 parts.extend([key, val])
