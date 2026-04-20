@@ -28,6 +28,25 @@ from ._utils import peek_filelike_length, primitive_value_to_str
 __all__ = ["ByteStream"]
 
 
+class _AsyncByteIterator:
+    """A simple async iterator that yields a single bytes value."""
+
+    __slots__ = ("_stream", "_consumed")
+
+    def __init__(self, stream: bytes) -> None:
+        self._stream = stream
+        self._consumed = False
+
+    def __aiter__(self) -> "_AsyncByteIterator":
+        return self
+
+    async def __anext__(self) -> bytes:
+        if self._consumed:
+            raise StopAsyncIteration
+        self._consumed = True
+        return self._stream
+
+
 class ByteStream(AsyncByteStream, SyncByteStream):
     def __init__(self, stream: bytes) -> None:
         self._stream = stream
@@ -35,8 +54,8 @@ class ByteStream(AsyncByteStream, SyncByteStream):
     def __iter__(self) -> Iterator[bytes]:
         yield self._stream
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        yield self._stream
+    def __aiter__(self) -> AsyncIterator[bytes]:  # type: ignore[override]
+        return _AsyncByteIterator(self._stream)
 
 
 class IteratorByteStream(SyncByteStream):

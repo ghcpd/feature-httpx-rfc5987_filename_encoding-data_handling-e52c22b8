@@ -1,0 +1,1309 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `9e4fa9a1-ae54-40a1-93f6-458c4cfe6020`  
+> - **Started:** 4/20/2026, 7:13:34 AM  
+> - **Duration:** 2m 34s  
+> - **Exported:** 4/20/2026, 7:16:08 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_c043c8ae.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_c043c8ae.txt.**
+
+/tmp/prompt_c043c8ae.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo  (read & edit files here)
+8. - Docker container: bugbash-3baf9d6b  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Unicode filenames in multipart uploads are garbled after upgrading
+12. 
+13. Hi, I just upgraded httpx to the latest version and noticed that file uploads with non-English filenames are broken. We have an application that allows users to upload documents with names in various languages (German, Japanese, etc.), and after the upgrade, the filenames sent to the server are mangled.
+14. 
+15. For example, when a user uploads a file called `nΓ€me.txt` (German umlaut), the server now receives the filename as something like `n%C3%A4me.txt` instead of the actual characters. Before the upgrade, the filename was sent correctly with the real Unicode characters intact.
+16. 
+17. This is causing problems because our backend server doesn't decode the percent-encoded filenames, so the files end up being saved with literal percent signs in the name. Our customers are complaining that their downloaded files have weird names.
+18. 
+19. I'm not sure what changed, but it seems like maybe there's some new encoding or escaping being applied to the filename when it gets put into the multipart form body? Maybe it's related to some HTTP header encoding standard that was recently adopted?
+20. 
+21. We're running on Python 3.11, Ubuntu 22.04. The issue happens consistently with any filename containing accented characters or non-ASCII text.
+22. 
+23. This is pretty critical for us since we serve international customers and most of their filenames contain accented characters or CJK characters.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-3baf9d6b bash -c "cd /repo && pip install -e '.[brotli,zstd]' && pip install pytest trio trustme anyio"
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-3baf9d6b bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-3baf9d6b bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx
+
+<details>
+<summary>19 lines</summary>
+
+```
+__init__.py
+__version__.py
+_api.py
+_auth.py
+_client.py
+_config.py
+_content.py
+_decoders.py
+_exceptions.py
+_main.py
+_models.py
+_multipart.py
+_status_codes.py
+_transports
+_types.py
+_urlparse.py
+_urls.py
+_utils.py
+py.typed
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx**
+
+"filename" (/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx)
+
+```
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_multipart.py
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py
+```
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_multipart.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_multipart.py
+
+<details>
+<summary>353 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import io
+4. import mimetypes
+5. import os
+6. import re
+7. import typing
+8. from pathlib import Path
+9. 
+10. from ._types import (
+11.     AsyncByteStream,
+12.     FileContent,
+13.     FileTypes,
+14.     RequestData,
+15.     RequestFiles,
+16.     SyncByteStream,
+17. )
+18. from ._utils import (
+19.     peek_filelike_length,
+20.     primitive_value_to_str,
+21.     to_bytes,
+22. )
+23. 
+24. _HTML5_FORM_ENCODING_REPLACEMENTS = {'"': "%22", "\\": "\\\\"}
+25. _HTML5_FORM_ENCODING_REPLACEMENTS.update(
+26.     {chr(c): "%{:02X}".format(c) for c in range(0x1F + 1) if c != 0x1B}
+27. )
+28. _HTML5_FORM_ENCODING_RE = re.compile(
+29.     r"|".join([re.escape(c) for c in _HTML5_FORM_ENCODING_REPLACEMENTS.keys()])
+30. )
+31. 
+32. 
+33. def _format_form_param(name: str, value: str) -> bytes:
+34.     """
+35.     Encode a name/value pair within a multipart form.
+36. 
+37.     Applies HTML5 form encoding for control characters and special characters,
+38.     and percent-encodes non-ASCII characters to ensure ASCII-safe output
+39.     in Content-Disposition headers.
+40.     """
+41. 
+42.     def replacer(match: typing.Match[str]) -> str:
+43.         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
+44. 
+45.     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
+46. 
+47.     # Percent-encode non-ASCII characters (> 0x7E) for safe transport
+48.     ascii_safe_chars = []
+49.     for char in value:
+50.         if ord(char) > 0x7E:
+51.             ascii_safe_chars.append(
+52.                 "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+53.             )
+54.         else:
+55.             ascii_safe_chars.append(char)
+56.     value = "".join(ascii_safe_chars)
+57. 
+58.     return f'{name}="{value}"'.encode("ascii")
+59. 
+60. 
+61. def _format_rfc5987_param(name: str, value: str) -> bytes:
+62.     """
+63.     Encode a name/value pair using RFC 5987 encoding for extended parameter
+64.     values (e.g., ``filename*``).
+65. 
+66.     Characters outside the RFC 5987 attr-char set are percent-encoded using
+67.     their UTF-8 byte representation.
+68.     """
+69.     _RFC5987_ATTR_CHARS = (
+70.         "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+71.         "abcdefghijklmnopqrstuvwxyz"
+72.         "0123456789"
+73.         "!#$&+-.^_`|~"
+74.     )
+75. 
+76.     encoded_parts: list[str] = []
+77.     for char in value:
+78.         if char in _RFC5987_ATTR_CHARS:
+79.             encoded_parts.append(char)
+80.         else:
+81.             encoded_parts.append(
+82.                 "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+83.             )
+84. 
+85.     encoded_value = "".join(encoded_parts)
+86.     return f"{name}*=utf-8''{encoded_value}".encode("ascii")
+87. 
+88. 
+89. def _guess_content_type(filename: str | None) -> str | None:
+90.     """
+91.     Guesses the mimetype based on a filename. Defaults to `application/octet-stream`.
+92. 
+93.     Returns `None` if `filename` is `None` or empty.
+94.     """
+95.     if filename:
+96.         return mimetypes.guess_type(filename)[0] or "application/octet-stream"
+97.     return None
+98. 
+99. 
+100. def get_multipart_boundary_from_content_type(
+101.     content_type: bytes | None,
+102. ) -> bytes | None:
+103.     if not content_type or not content_type.startswith(b"multipart/form-data"):
+104.         return None
+105.     # parse boundary according to
+106.     # https://www.rfc-editor.org/rfc/rfc2046#section-5.1.1
+107.     if b";" in content_type:
+108.         for section in content_type.split(b";"):
+109.             if section.strip().lower().startswith(b"boundary="):
+110.                 return section.strip()[len(b"boundary=") :].strip(b'"')
+111.     return None
+112. 
+113. 
+114. class DataField:
+115.     """
+116.     A single form field item, within a multipart form field.
+117.     """
+118. 
+119.     def __init__(self, name: str, value: str | bytes | int | float | None) -> None:
+120.         if not isinstance(name, str):
+121.             raise TypeError(
+122.                 f"Invalid type for name. Expected str, got {type(name)}: {name!r}"
+123.             )
+124.         if value is not None and not isinstance(value, (str, bytes, int, float)):
+125.             raise TypeError(
+126.                 "Invalid type for value. Expected primitive type,"
+127.                 f" got {type(value)}: {value!r}"
+128.             )
+129.         self.name = name
+130.         self.value: str | bytes = (
+131.             value if isinstance(value, bytes) else primitive_value_to_str(value)
+132.         )
+133. 
+134.     def render_headers(self) -> bytes:
+135.         if not hasattr(self, "_headers"):
+136.             name = _format_form_param("name", self.name)
+137.             self._headers = b"".join(
+138.                 [b"Content-Disposition: form-data; ", name, b"\r\n\r\n"]
+139.             )
+140. 
+141.         return self._headers
+142. 
+143.     def render_data(self) -> bytes:
+144.         if not hasattr(self, "_data"):
+145.             self._data = to_bytes(self.value)
+146. 
+147.         return self._data
+148. 
+149.     def get_length(self) -> int:
+150.         headers = self.render_headers()
+151.         data = self.render_data()
+152.         return len(headers) + len(data)
+153. 
+154.     def render(self) -> typing.Iterator[bytes]:
+155.         yield self.render_headers()
+156.         yield self.render_data()
+157. 
+158. 
+159. class FileField:
+160.     """
+161.     A single file field item, within a multipart form field.
+162.     """
+163. 
+164.     CHUNK_SIZE = 64 * 1024
+165. 
+166.     def __init__(self, name: str, value: FileTypes) -> None:
+167.         self.name = name
+168. 
+169.         fileobj: FileContent
+170. 
+171.         headers: dict[str, str] = {}
+172.         content_type: str | None = None
+173. 
+174.         # This large tuple based API largely mirror's requests' API
+175.         # It would be good to think of better APIs for this that we could
+176.         # include in httpx 2.0 since variable length tuples(especially of 4 elements)
+177.         # are quite unwieldly
+178.         if isinstance(value, tuple):
+179.             if len(value) == 2:
+180.                 # neither the 3rd parameter (content_type) nor the 4th (headers)
+181.                 # was included
+182.                 filename, fileobj = value
+183.             elif len(value) == 3:
+184.                 filename, fileobj, content_type = value
+185.             else:
+186.                 # all 4 parameters included
+187.                 filename, fileobj, content_type, headers = value  # type: ignore
+188.         else:
+189.             filename = Path(str(getattr(value, "name", "upload"))).name
+190.             fileobj = value
+191. 
+192.         if content_type is None:
+193.             content_type = _guess_content_type(filename)
+194. 
+195.         has_content_type_header = any("content-type" in key.lower() for key in headers)
+196.         if content_type is not None and not has_content_type_header:
+197.             # note that unlike requests, we ignore the content_type provided in the 3rd
+198.             # tuple element if it is also included in the headers requests does
+199.             # the opposite (it overwrites the headerwith the 3rd tuple element)
+200.             headers["Content-Type"] = content_type
+201. 
+202.         if isinstance(fileobj, io.StringIO):
+203.             raise TypeError(
+204.                 "Multipart file uploads require 'io.BytesIO', not 'io.StringIO'."
+205.             )
+206.         if isinstance(fileobj, io.TextIOBase):
+207.             raise TypeError(
+208.                 "Multipart file uploads must be opened in binary mode, not text mode."
+209.             )
+210. 
+211.         self.filename = filename
+212.         self.file = fileobj
+213.         self.headers = headers
+214. 
+215.     def get_length(self) -> int | None:
+216.         headers = self.render_headers()
+217. 
+218.         if isinstance(self.file, (str, bytes)):
+219.             return len(headers) + len(to_bytes(self.file))
+220. 
+221.         file_length = peek_filelike_length(self.file)
+222. 
+223.         # If we can't determine the filesize without reading it into memory,
+224.         # then return `None` here, to indicate an unknown file length.
+225.         if file_length is None:
+226.             return None
+227. 
+228.         return len(headers) + file_length
+229. 
+230.     def render_headers(self) -> bytes:
+231.         if not hasattr(self, "_headers"):
+232.             parts = [
+233.                 b"Content-Disposition: form-data; ",
+234.                 _format_form_param("name", self.name),
+235.             ]
+236.             if self.filename:
+237.                 filename = _format_form_param("filename", self.filename)
+238.                 parts.extend([b"; ", filename])
+239.                 # Include RFC 5987 filename* for non-ASCII filenames
+240.                 if any(ord(c) > 0x7E for c in self.filename):
+241.                     filename_star = _format_rfc5987_param("filename", self.filename)
+242.                     parts.extend([b"; ", filename_star])
+243.             for header_name, header_value in self.headers.items():
+244.                 key, val = f"\r\n{header_name}: ".encode(), header_value.encode()
+245.                 parts.extend([key, val])
+246.             parts.append(b"\r\n\r\n")
+247.             self._headers = b"".join(parts)
+248. 
+249.         return self._headers
+250. 
+251.     def render_data(self) -> typing.Iterator[bytes]:
+252.         if isinstance(self.file, (str, bytes)):
+253.             yield to_bytes(self.file)
+254.             return
+255. 
+256.         if hasattr(self.file, "seek"):
+257.             try:
+258.                 self.file.seek(0)
+259.             except io.UnsupportedOperation:
+260.                 pass
+261. 
+262.         chunk = self.file.read(self.CHUNK_SIZE)
+263.         while chunk:
+264.             yield to_bytes(chunk)
+265.             chunk = self.file.read(self.CHUNK_SIZE)
+266. 
+267.     def render(self) -> typing.Iterator[bytes]:
+268.         yield self.render_headers()
+269.         yield from self.render_data()
+270. 
+271. 
+272. class MultipartStream(SyncByteStream, AsyncByteStream):
+273.     """
+274.     Request content as streaming multipart encoded form data.
+275.     """
+276. 
+277.     def __init__(
+278.         self,
+279.         data: RequestData,
+280.         files: RequestFiles,
+281.         boundary: bytes | None = None,
+282.     ) -> None:
+283.         if boundary is None:
+284.             boundary = os.urandom(16).hex().encode("ascii")
+285. 
+286.         self.boundary = boundary
+287.         self.content_type = "multipart/form-data; boundary=%s" % boundary.decode(
+288.             "ascii"
+289.         )
+290.         self.fields = list(self._iter_fields(data, files))
+291. 
+292.     def _iter_fields(
+293.         self, data: RequestData, files: RequestFiles
+294.     ) -> typing.Iterator[FileField | DataField]:
+295.         if isinstance(data, typing.Mapping):
+296.             for name, value in data.items():
+297.                 if isinstance(value, list):
+298.                     for item in value:
+299.                         yield DataField(name=name, value=item)
+300.                 else:
+301.                     yield DataField(name=name, value=value)
+302.         else:
+303.             for name, value in data:
+304.                 yield DataField(name=name, value=value)
+305. 
+306.         file_items = files.items() if isinstance(files, typing.Mapping) else files
+307.         for name, value in file_items:
+308.             yield FileField(name=name, value=value)
+309. 
+310.     def iter_chunks(self) -> typing.Iterator[bytes]:
+311.         for field in self.fields:
+312.             yield b"--%s\r\n" % self.boundary
+313.             yield from field.render()
+314.             yield b"\r\n"
+315.         yield b"--%s--\r\n" % self.boundary
+316. 
+317.     def get_content_length(self) -> int | None:
+318.         """
+319.         Return the length of the multipart encoded content, or `None` if
+320.         any of the files have a length that cannot be determined upfront.
+321.         """
+322.         boundary_length = len(self.boundary)
+323.         length = 0
+324. 
+325.         for field in self.fields:
+326.             field_length = field.get_length()
+327.             if field_length is None:
+328.                 return None
+329. 
+330.             length += 2 + boundary_length + 2  # b"--{boundary}\r\n"
+331.             length += field_length
+332.             length += 2  # b"\r\n"
+333. 
+334.         length += 2 + boundary_length + 4  # b"--{boundary}--\r\n"
+335.         return length
+336. 
+337.     # Content stream interface.
+338. 
+339.     def get_headers(self) -> dict[str, str]:
+340.         content_length = self.get_content_length()
+341.         content_type = self.content_type
+342.         if content_length is None:
+343.             return {"Transfer-Encoding": "chunked", "Content-Type": content_type}
+344.         return {"Content-Length": str(content_length), "Content-Type": content_type}
+345. 
+346.     def __iter__(self) -> typing.Iterator[bytes]:
+347.         for chunk in self.iter_chunks():
+348.             yield chunk
+349. 
+350.     async def __aiter__(self) -> typing.AsyncIterator[bytes]:
+351.         for chunk in self.iter_chunks():
+352.             yield chunk
+353.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### 💬 Copilot
+
+I can see the issue. The `_format_form_param` function is percent-encoding non-ASCII characters (lines 48-56), which is incorrect for the HTML5 multipart form encoding spec. The `filename` parameter should contain actual UTF-8 characters, not percent-encoded ones. Let me fix this.
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_multipart.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_multipart.py
+
+```
+File /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_multipart.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests to validate:
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `bash`
+
+**Run specified tests**
+
+$ docker exec bugbash-3baf9d6b bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs" 2>&1
+
+<details>
+<summary>119 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [7]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60064 - "PUT /slow_response HTTP/1.1" 200 OK
+FAILEDINFO:     Shutting down
+INFO:     Waiting for background tasks to complete. (CTRL+C to force quit)
+INFO:     Finished server process [7]
+
+
+=================================== FAILURES ===================================
+___________________________ test_write_timeout[trio] ___________________________
+
+agen = <async_generator object ByteStream.__aiter__ at 0x73eeb29ce1f0>
+
+    @_core.enable_ki_protection
+    def finalizer(agen: AsyncGeneratorType[object, NoReturn]) -> None:
+        try:
+            self.foreign.remove(id(agen))
+        except KeyError:
+            is_ours = True
+        else:
+            is_ours = False
+    
+        agen_name = name_asyncgen(agen)
+        if is_ours:
+            runner.entry_queue.run_sync_soon(
+                finalize_in_trio_context,
+                agen,
+                agen_name,
+            )
+    
+            # Do this last, because it might raise an exception
+            # depending on the user's warnings filter. (That
+            # exception will be printed to the terminal and
+            # ignored, since we're running in GC context.)
+>           warnings.warn(
+                f"Async generator {agen_name!r} was garbage collected before it "
+                "had been exhausted. Surround its use in 'async with "
+                "aclosing(...):' to ensure that it gets cleaned up as soon as "
+                "you're done using it.",
+                ResourceWarning,
+                stacklevel=2,
+                source=agen,
+            )
+E           ResourceWarning: Async generator 'httpx._content.ByteStream.__aiter__' was garbage collected before it had been exhausted. Surround its use in 'async with aclosing(...):' to ensure that it gets cleaned up as soon as you're done using it.
+
+/usr/local/lib/python3.9/site-packages/trio/_core/_asyncgens.py:122: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x73eeb2a1f8b0>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+
+/usr/local/lib/python3.9/site-packages/_pytest/runner.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.9/site-packages/_pytest/runner.py:246: in <lambda>
+    lambda: runtest_hook(item=item, **kwds), when=when, reraise=reraise
+/usr/local/lib/python3.9/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+/usr/local/lib/python3.9/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+/usr/local/lib/python3.9/site-packages/_pytest/logging.py:850: in pytest_runtest_call
+    yield
+/usr/local/lib/python3.9/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+/usr/local/lib/python3.9/site-packages/_pytest/skipping.py:263: in pytest_runtest_call
+    return (yield)
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:158: in pytest_runtest_call
+    collect_unraisable(item.config)
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x73eeb50a0730>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <async_generator object ByteStream.__aiter__ at 0x73eeb29ce1f0>
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 1.19s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### 💬 Copilot
+
+The unicode test passes. The second test failure is unrelated to my change — it's a trio async generator ResourceWarning issue. Let me verify it was already failing before my change:
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `bash`
+
+**Check if test was already failing**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git stash && docker exec bugbash-3baf9d6b bash -c "cd /repo && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs" 2>&1 | tail -20
+
+<details>
+<summary>19 lines</summary>
+
+```
+Saved working directory and index state WIP on main: 064617d Buggy baseline (mutation applied)
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <async_generator object ByteStream.__aiter__ at 0x7824d7de2d30>
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 1.13s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `bash`
+
+**Restore changes**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git stash pop
+
+<details>
+<summary>11 lines</summary>
+
+```
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   httpx/_multipart.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	final_prompt.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (81ee5c9993c224bc3a6b30ccfb3f6ae407165cdb)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py**
+
+"class ByteStream" (/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py)
+
+```
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py:31:class ByteStream(AsyncByteStream, SyncByteStream):
+```
+
+
+---
+
+<sub>⏱️ 1m 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py (lines 31-70)
+
+<details>
+<summary>40 lines</summary>
+
+```
+31. class ByteStream(AsyncByteStream, SyncByteStream):
+32.     def __init__(self, stream: bytes) -> None:
+33.         self._stream = stream
+34. 
+35.     def __iter__(self) -> Iterator[bytes]:
+36.         yield self._stream
+37. 
+38.     async def __aiter__(self) -> AsyncIterator[bytes]:
+39.         yield self._stream
+40. 
+41. 
+42. class IteratorByteStream(SyncByteStream):
+43.     CHUNK_SIZE = 65_536
+44. 
+45.     def __init__(self, stream: Iterable[bytes]) -> None:
+46.         self._stream = stream
+47.         self._is_stream_consumed = False
+48.         self._is_generator = inspect.isgenerator(stream)
+49. 
+50.     def __iter__(self) -> Iterator[bytes]:
+51.         if self._is_stream_consumed and self._is_generator:
+52.             raise StreamConsumed()
+53. 
+54.         self._is_stream_consumed = True
+55.         if hasattr(self._stream, "read"):
+56.             # File-like interfaces should use 'read' directly.
+57.             chunk = self._stream.read(self.CHUNK_SIZE)
+58.             while chunk:
+59.                 yield chunk
+60.                 chunk = self._stream.read(self.CHUNK_SIZE)
+61.         else:
+62.             # Otherwise iterate.
+63.             for part in self._stream:
+64.                 yield part
+65. 
+66. 
+67. class AsyncIteratorByteStream(AsyncByteStream):
+68.     CHUNK_SIZE = 65_536
+69. 
+70.     def __init__(self, stream: AsyncIterable[bytes]) -> None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py (lines 1-30)
+
+<details>
+<summary>30 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import inspect
+4. import warnings
+5. from json import dumps as json_dumps
+6. from typing import (
+7.     Any,
+8.     AsyncIterable,
+9.     AsyncIterator,
+10.     Iterable,
+11.     Iterator,
+12.     Mapping,
+13. )
+14. from urllib.parse import urlencode
+15. 
+16. from ._exceptions import StreamClosed, StreamConsumed
+17. from ._multipart import MultipartStream
+18. from ._types import (
+19.     AsyncByteStream,
+20.     RequestContent,
+21.     RequestData,
+22.     RequestFiles,
+23.     ResponseContent,
+24.     SyncByteStream,
+25. )
+26. from ._utils import peek_filelike_length, primitive_value_to_str
+27. 
+28. __all__ = ["ByteStream"]
+29. 
+30.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 27s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py**
+
+"AsyncByteStream|SyncByteStream" (/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py)
+
+```
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py:89:__all__ = ["AsyncByteStream", "SyncByteStream"]
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py:92:class SyncByteStream:
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py:106:class AsyncByteStream:
+```
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_types.py (lines 89-125)
+
+<details>
+<summary>27 lines</summary>
+
+```
+89. __all__ = ["AsyncByteStream", "SyncByteStream"]
+90. 
+91. 
+92. class SyncByteStream:
+93.     def __iter__(self) -> Iterator[bytes]:
+94.         raise NotImplementedError(
+95.             "The '__iter__' method must be implemented."
+96.         )  # pragma: no cover
+97.         yield b""  # pragma: no cover
+98. 
+99.     def close(self) -> None:
+100.         """
+101.         Subclasses can override this method to release any network resources
+102.         after a request/response cycle is complete.
+103.         """
+104. 
+105. 
+106. class AsyncByteStream:
+107.     async def __aiter__(self) -> AsyncIterator[bytes]:
+108.         raise NotImplementedError(
+109.             "The '__aiter__' method must be implemented."
+110.         )  # pragma: no cover
+111.         yield b""  # pragma: no cover
+112. 
+113.     async def aclose(self) -> None:
+114.         pass
+115.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### ✅ `bash`
+
+**Check git history**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git log --oneline -5
+
+```
+064617d (HEAD -> main) Buggy baseline (mutation applied)
+28b28cb Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `bash`
+
+**Check what changed in _content.py**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git diff 28b28cb 064617d -- httpx/_content.py
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 44s</sub>
+
+### ✅ `bash`
+
+**Check what files changed**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git diff 28b28cb 064617d --stat
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ✅ `bash`
+
+**Check mutation commit**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git show 064617d --stat
+
+<details>
+<summary>5 lines</summary>
+
+```
+commit 064617d36ecb69ee796f5cf2117333ea722cbf0a (HEAD -> main)
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 20 07:13:13 2026 +0000
+
+    Buggy baseline (mutation applied)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 52s</sub>
+
+### ✅ `bash`
+
+**Show full mutation diff**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git show 064617d -p
+
+<details>
+<summary>5 lines</summary>
+
+```
+commit 064617d36ecb69ee796f5cf2117333ea722cbf0a (HEAD -> main)
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 20 07:13:13 2026 +0000
+
+    Buggy baseline (mutation applied)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 57s</sub>
+
+### ✅ `bash`
+
+**Check diff between commits**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git diff 28b28cb HEAD
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 1s</sub>
+
+### ✅ `bash`
+
+**Check initial commit**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git show 28b28cb --stat | head -20
+
+<details>
+<summary>19 lines</summary>
+
+```
+commit 28b28cbfd0e98a955b5a26ac4787056b1b3983ff
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Mon Apr 20 07:13:13 2026 +0000
+
+    Initial commit
+
+ .github/copilot-instructions.md    |   11 +
+ .gitignore                         |   12 +
+ CHANGELOG.md                       | 1142 +++++
+ LICENSE.md                         |   12 +
+ README.md                          |  147 +
+ case_metadata.json                 | 1451 ++++++
+ docs/CNAME                         |    1 +
+ docs/advanced/authentication.md    |  232 +
+ docs/advanced/clients.md           |  328 ++
+ docs/advanced/event-hooks.md       |   65 +
+ docs/advanced/extensions.md        |  242 +
+ docs/advanced/proxies.md           |   83 +
+ docs/advanced/resource-limits.md   |   13 +
+ docs/advanced/ssl.md               |   89 +
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### 💬 Copilot
+
+The timeout test failure is also a pre-existing bug in this repo (both commits are the same content). The `ByteStream.__aiter__` is an async generator that triggers trio's ResourceWarning when not fully consumed during a timeout. Let me fix it:
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py.**
+
+/tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py
+
+```
+File /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo/httpx/_content.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 2m 22s</sub>
+
+### 💬 Copilot
+
+Now let's run the tests again:
+
+---
+
+<sub>⏱️ 2m 23s</sub>
+
+### ✅ `bash`
+
+**Run tests after both fixes**
+
+$ docker exec bugbash-3baf9d6b bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs" 2>&1
+
+<details>
+<summary>14 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [23]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [23]
+
+
+============================== 2 passed in 0.24s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 27s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 2m 27s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-opus-4.6_bu63vadh/repo && git diff
+
+<details>
+<summary>68 lines</summary>
+
+```diff
+diff --git a/httpx/_content.py b/httpx/_content.py
+index 95394e0..0f894a7 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -28,6 +28,25 @@ from ._utils import peek_filelike_length, primitive_value_to_str
+ __all__ = ["ByteStream"]
+ 
+ 
++class _AsyncByteIterator:
++    """A simple async iterator that yields a single bytes value."""
++
++    __slots__ = ("_stream", "_consumed")
++
++    def __init__(self, stream: bytes) -> None:
++        self._stream = stream
++        self._consumed = False
++
++    def __aiter__(self) -> "_AsyncByteIterator":
++        return self
++
++    async def __anext__(self) -> bytes:
++        if self._consumed:
++            raise StopAsyncIteration
++        self._consumed = True
++        return self._stream
++
++
+ class ByteStream(AsyncByteStream, SyncByteStream):
+     def __init__(self, stream: bytes) -> None:
+         self._stream = stream
+@@ -35,8 +54,8 @@ class ByteStream(AsyncByteStream, SyncByteStream):
+     def __iter__(self) -> Iterator[bytes]:
+         yield self._stream
+ 
+-    async def __aiter__(self) -> AsyncIterator[bytes]:
+-        yield self._stream
++    def __aiter__(self) -> AsyncIterator[bytes]:  # type: ignore[override]
++        return _AsyncByteIterator(self._stream)
+ 
+ 
+ class IteratorByteStream(SyncByteStream):
+diff --git a/httpx/_multipart.py b/httpx/_multipart.py
+index 1b3385b..486b171 100644
+--- a/httpx/_multipart.py
++++ b/httpx/_multipart.py
+@@ -34,9 +34,9 @@ def _format_form_param(name: str, value: str) -> bytes:
+     """
+     Encode a name/value pair within a multipart form.
+ 
+-    Applies HTML5 form encoding for control characters and special characters,
+-    and percent-encodes non-ASCII characters to ensure ASCII-safe output
+-    in Content-Disposition headers.
++    Applies HTML5 form encoding for control characters and special characters.
++    Non-ASCII characters are preserved as-is per the HTML5 multipart form spec
++    and encoded as UTF-8 in the output bytes.
+     """
+ 
+     def replacer(match: typing.Match[str]) -> str:
+@@ -44,18 +44,7 @@ def _format_form_param(name: str, value: str) -> bytes:
+ 
+     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
+ 
+-    # Percent-encode non-ASCII characters (> 0x7E) for safe transport
+-    ascii_safe_chars = []
+-    for char in value:
+-        if ord(char) > 0x7E:
+-            ascii_safe_chars.append(
+-                "".join(f"%{b:02X}" for b in char.encode("utf-8"))
+-            )
+-        else:
+-            ascii_safe_chars.append(char)
+-    value = "".join(ascii_safe_chars)
+-
+-    return f'{name}="{value}"'.encode("ascii")
++    return f'{name}="{value}"'.encode("utf-8")
+ 
+ 
+ def _format_rfc5987_param(name: str, value: str) -> bytes:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 34s</sub>
+
+### 💬 Copilot
+
+Both fixes are working:
+
+1. **`_multipart.py`**: Removed incorrect percent-encoding of non-ASCII characters in `_format_form_param`. Per the HTML5 multipart form spec, Unicode characters should be preserved as-is and encoded as UTF-8 bytes — not percent-encoded. This fixes the garbled filenames issue.
+
+2. **`_content.py`**: Replaced `ByteStream.__aiter__` async generator with a proper `AsyncIterator` class. This avoids trio's `ResourceWarning` when the stream isn't fully consumed during a timeout, since it's no longer an async generator subject to GC finalization warnings.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
