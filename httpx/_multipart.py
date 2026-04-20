@@ -34,28 +34,14 @@ def _format_form_param(name: str, value: str) -> bytes:
     """
     Encode a name/value pair within a multipart form.
 
-    Applies HTML5 form encoding for control characters and special characters,
-    and percent-encodes non-ASCII characters to ensure ASCII-safe output
-    in Content-Disposition headers.
+    Applies HTML5 form encoding for control characters and special characters.
     """
 
     def replacer(match: typing.Match[str]) -> str:
         return _HTML5_FORM_ENCODING_REPLACEMENTS[match.group(0)]
 
     value = _HTML5_FORM_ENCODING_RE.sub(replacer, value)
-
-    # Percent-encode non-ASCII characters (> 0x7E) for safe transport
-    ascii_safe_chars = []
-    for char in value:
-        if ord(char) > 0x7E:
-            ascii_safe_chars.append(
-                "".join(f"%{b:02X}" for b in char.encode("utf-8"))
-            )
-        else:
-            ascii_safe_chars.append(char)
-    value = "".join(ascii_safe_chars)
-
-    return f'{name}="{value}"'.encode("ascii")
+    return f'{name}="{value}"'.encode("utf-8")
 
 
 def _format_rfc5987_param(name: str, value: str) -> bytes:

@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-sonnet-4.6_yhfy5foa/repo  (read & edit files here)
+- Docker container: bugbash-5483309a  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Unicode filenames in multipart uploads are garbled after upgrading
+
+Hi, I just upgraded httpx to the latest version and noticed that file uploads with non-English filenames are broken. We have an application that allows users to upload documents with names in various languages (German, Japanese, etc.), and after the upgrade, the filenames sent to the server are mangled.
+
+For example, when a user uploads a file called `nΓ€me.txt` (German umlaut), the server now receives the filename as something like `n%C3%A4me.txt` instead of the actual characters. Before the upgrade, the filename was sent correctly with the real Unicode characters intact.
+
+This is causing problems because our backend server doesn't decode the percent-encoded filenames, so the files end up being saved with literal percent signs in the name. Our customers are complaining that their downloaded files have weird names.
+
+I'm not sure what changed, but it seems like maybe there's some new encoding or escaping being applied to the filename when it gets put into the multipart form body? Maybe it's related to some HTTP header encoding standard that was recently adopted?
+
+We're running on Python 3.11, Ubuntu 22.04. The issue happens consistently with any filename containing accented characters or non-ASCII text.
+
+This is pretty critical for us since we serve international customers and most of their filenames contain accented characters or CJK characters.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-5483309a bash -c "cd /repo && pip install -e '.[brotli,zstd]' && pip install pytest trio trustme anyio"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-sonnet-4.6_yhfy5foa/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-5483309a bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-sonnet-4.6_yhfy5foa/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-sonnet-4.6_yhfy5foa/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-5483309a bash -c "cd /repo && python3 -m pytest tests/test_multipart.py::TestHeaderParamHTML5Formatting::test_unicode tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-httpx-rfc5987_filename_encoding-data_handling-e52c22b8_claude-sonnet-4.6_yhfy5foa/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
